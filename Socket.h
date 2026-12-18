@@ -205,6 +205,26 @@ public:
 		nonBlocking = false;
 	}
 
+	// This end's address (getsockname) and the other end's (getpeername). False when the socket is not valid or
+	// the call fails; addr is zeroed first.
+	bool localAddress(sockaddr_storage& addr) const
+	{
+		std::memset(&addr, 0, sizeof(addr));
+		if (!isValid())
+			return false;
+		socklen_t len = sizeof(addr);
+		return ::getsockname(s, reinterpret_cast<sockaddr*>(&addr), &len) == 0;
+	}
+
+	bool peerAddress(sockaddr_storage& addr) const
+	{
+		std::memset(&addr, 0, sizeof(addr));
+		if (!isValid())
+			return false;
+		socklen_t len = sizeof(addr);
+		return ::getpeername(s, reinterpret_cast<sockaddr*>(&addr), &len) == 0;
+	}
+
 	uint16_t localPort() const
 	{
 		assert(isValid());
